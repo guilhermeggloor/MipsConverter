@@ -1,11 +1,9 @@
-## Licença
-
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.png)](./LICENSE)
-
-Distribuído sob a licença **GNU General Public License v3.0 (GPLv3)**. Veja o arquivo [LICENSE](./LICENSE) para mais detalhes.
-
 <p align="center">
-  <img src="./assets/uems-cc.png" alt="Ciência da Computação - UEMS Dourados" width="320">
+  <img src="./assets/uems-cc.png" alt="Ciência da Computação - UEMS Dourados" width="260" align="middle" />
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="./LICENSE">
+    <img src="./assets/License-GPLv3-blue.png" alt="GNU GPLv3 License" width="200" align="middle" />
+  </a>
 </p>
 
 <h1 align="center">MipsConverter</h1>
