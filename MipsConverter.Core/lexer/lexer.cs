@@ -33,6 +33,7 @@ public class Lexer
                     "if" => TokenType.IfKeyword,
                     "else" => TokenType.ElseKeyword,
                     "while" => TokenType.WhileKeyword,
+                    "for" => TokenType.ForKeyword,
                     _ => TokenType.Identifier
                 };
                 tokens.Add(new Token(type, word));

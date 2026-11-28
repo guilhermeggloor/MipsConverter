@@ -10,3 +10,9 @@ public abstract record Expression;
 public record NumberExpr(int Value) : Expression;
 public record VarExpr(string Name) : Expression;
 public record BinaryExpr(Expression Left, string Operator, Expression Right) : Expression;
+public record ForStmt(
+    Statement? Init,
+    BinaryExpr? Condition,
+    Statement? Increment,
+    List<Statement> Body
+) : Statement;

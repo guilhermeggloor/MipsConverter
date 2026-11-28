@@ -2,7 +2,7 @@ namespace MipsConverter.Core.Lexer;
 
 public enum TokenType
 {
-    IntKeyword, IfKeyword, ElseKeyword, WhileKeyword,
+    IntKeyword, IfKeyword, ElseKeyword, WhileKeyword, ForKeyword,
     Identifier, Number,
     Assign, Plus, Minus, Star, Slash,
     EqualEqual, NotEqual, Less, LessEqual, Greater, GreaterEqual,
