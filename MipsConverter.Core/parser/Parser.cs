@@ -40,22 +40,60 @@ public class Parser
     {
         if (Current.Type == TokenType.IfKeyword) return ParseIf();
         if (Current.Type == TokenType.WhileKeyword) return ParseWhile();
+        if (Current.Type == TokenType.ForKeyword) return ParseFor();
+        if (Current.Type == TokenType.IntKeyword) return ParseVarDecl(expectSemicolon: true);
 
-        if (Current.Type == TokenType.IntKeyword)
-        {
-            Eat(TokenType.IntKeyword);
-            string name = Eat(TokenType.Identifier).Value;
-            Eat(TokenType.Assign);
-            var expr = ParseExpression();
-            Eat(TokenType.Semicolon);
-            return new VarDecl(name, expr);
-        }
+        return ParseAssignment(expectSemicolon: true);
+    }
 
+    private VarDecl ParseVarDecl(bool expectSemicolon)
+    {
+        Eat(TokenType.IntKeyword);
+        string name = Eat(TokenType.Identifier).Value;
+        Eat(TokenType.Assign);
+        var expr = ParseExpression();
+        if (expectSemicolon) Eat(TokenType.Semicolon);
+        return new VarDecl(name, expr);
+    }
+
+    private Assignment ParseAssignment(bool expectSemicolon)
+    {
         string varName = Eat(TokenType.Identifier).Value;
         Eat(TokenType.Assign);
         var value = ParseExpression();
-        Eat(TokenType.Semicolon);
+        if (expectSemicolon) Eat(TokenType.Semicolon);
         return new Assignment(varName, value);
+    }
+
+    private ForStmt ParseFor()
+    {
+        Eat(TokenType.ForKeyword);
+        Eat(TokenType.LParen);
+
+        // 1. Inicialização (ex: int i = 0; ou i = 0; ou vazio ;)
+        Statement? init = null;
+        if (Current.Type == TokenType.IntKeyword)
+            init = ParseVarDecl(expectSemicolon: true);
+        else if (Current.Type == TokenType.Identifier)
+            init = ParseAssignment(expectSemicolon: true);
+        else
+            Eat(TokenType.Semicolon);
+
+        // 2. Condição (ex: i < 5;)
+        BinaryExpr? condition = null;
+        if (Current.Type != TokenType.Semicolon)
+            condition = ParseCondition();
+        Eat(TokenType.Semicolon);
+
+        // 3. Incremento (ex: i = i + 1 — sem ponto e vírgula)
+        Statement? increment = null;
+        if (Current.Type != TokenType.RParen)
+            increment = ParseAssignment(expectSemicolon: false);
+
+        Eat(TokenType.RParen);
+        var body = ParseBlock();
+
+        return new ForStmt(init, condition, increment, body);
     }
 
     private IfStmt ParseIf()

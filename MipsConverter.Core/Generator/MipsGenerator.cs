@@ -27,34 +27,41 @@ public class MipsGenerator
     private void GenerateBlock(List<Statement> statements)
     {
         foreach (var stmt in statements)
+            GenerateStatement(stmt);
+    }
+
+    private void GenerateStatement(Statement stmt)
+    {
+        switch (stmt)
         {
-            switch (stmt)
-            {
-                case VarDecl decl:
-                    string reg = AllocateVar(decl.Name);
-                    _lines.Add($"    # int {decl.Name} -> {reg}");
-                    string resReg = EvalExpr(decl.Value);
-                    _lines.Add($"    move {reg}, {resReg}");
-                    _tempReg = 0;
-                    break;
+            case VarDecl decl:
+                string reg = AllocateVar(decl.Name);
+                _lines.Add($"    # int {decl.Name} -> {reg}");
+                string resReg = EvalExpr(decl.Value);
+                _lines.Add($"    move {reg}, {resReg}");
+                _tempReg = 0;
+                break;
 
-                case Assignment assign:
-                    if (!_varRegisters.TryGetValue(assign.Name, out string? targetReg))
-                        throw new Exception($"Variável não declarada: '{assign.Name}'");
-                    _lines.Add($"    # {assign.Name} = ...");
-                    string valReg = EvalExpr(assign.Value);
-                    _lines.Add($"    move {targetReg}, {valReg}");
-                    _tempReg = 0;
-                    break;
+            case Assignment assign:
+                if (!_varRegisters.TryGetValue(assign.Name, out string? targetReg))
+                    throw new Exception($"Variável não declarada: '{assign.Name}'");
+                _lines.Add($"    # {assign.Name} = ...");
+                string valReg = EvalExpr(assign.Value);
+                _lines.Add($"    move {targetReg}, {valReg}");
+                _tempReg = 0;
+                break;
 
-                case IfStmt ifStmt:
-                    GenerateIf(ifStmt);
-                    break;
+            case IfStmt ifStmt:
+                GenerateIf(ifStmt);
+                break;
 
-                case WhileStmt whileStmt:
-                    GenerateWhile(whileStmt);
-                    break;
-            }
+            case WhileStmt whileStmt:
+                GenerateWhile(whileStmt);
+                break;
+
+            case ForStmt forStmt:
+                GenerateFor(forStmt);
+                break;
         }
     }
 
@@ -90,6 +97,38 @@ public class MipsGenerator
         EmitBranchIfFalse(stmt.Condition, endLabel);
 
         GenerateBlock(stmt.Body);
+
+        _lines.Add($"    j {startLabel}");
+        _lines.Add($"{endLabel}:");
+    }
+
+    private void GenerateFor(ForStmt stmt)
+    {
+        int id = _labelCount++;
+        string startLabel = $"L_for_start_{id}";
+        string endLabel = $"L_for_end_{id}";
+
+        if (stmt.Init is not null)
+        {
+            _lines.Add("    # for (init)");
+            GenerateStatement(stmt.Init);
+        }
+
+        _lines.Add($"{startLabel}:");
+
+        if (stmt.Condition is not null)
+        {
+            _lines.Add($"    # for (cond: {stmt.Condition.Operator})");
+            EmitBranchIfFalse(stmt.Condition, endLabel);
+        }
+
+        GenerateBlock(stmt.Body);
+
+        if (stmt.Increment is not null)
+        {
+            _lines.Add("    # for (step)");
+            GenerateStatement(stmt.Increment);
+        }
 
         _lines.Add($"    j {startLabel}");
         _lines.Add($"{endLabel}:");
