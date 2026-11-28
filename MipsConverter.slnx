@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MipsConverter.Cli/MipsConverter.Cli.csproj" />
+  <Project Path="MipsConverter.Core/MipsConverter.Core.csproj" />
+  <Project Path="MipsConverter.Gui/MipsConverter.Gui.csproj" />
+</Solution>
