@@ -8,8 +8,6 @@
 
 <h1 align="center">MipsConverter</h1>
 
-# MipsConverter
-
 Conversor em tempo real de código **C puro** para **MIPS Assembly** (compatível com o simulador **MARS**), desenvolvido em **C# (.NET 10)** com suporte multiplataforma (Windows e Linux) via linha de comando (CLI) e interface gráfica (GUI).
 
 O projeto foi concebido para fins acadêmicos, permitindo que estudantes de Arquitetura e Organização de Computadores visualizem a tradução direta de estruturas em C para Assembly — com alternância instantânea entre **MIPS com pseudoinstruções** e **MIPS puro** (apenas instruções nativas de hardware).
