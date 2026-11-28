@@ -1,4 +1,12 @@
-# MipsConverter
+<p align="center">
+  <img src="./assets/uems-cc.png" alt="Ciência da Computação - UEMS Dourados" width="260" align="middle" />
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="./LICENSE">
+    <img src="./assets/License-GPLv3-blue.png" alt="GNU GPLv3 License" width="200" align="middle" />
+  </a>
+</p>
+
+<h1 align="center">MipsConverter</h1>
 
 Conversor em tempo real de código **C puro** para **MIPS Assembly** (compatível com o simulador **MARS**), desenvolvido em **C# (.NET 10)** com suporte multiplataforma (Windows e Linux) via linha de comando (CLI) e interface gráfica (GUI).
 
@@ -40,3 +48,9 @@ A solução é desacoplada em três projetos independentes para permitir o reuso
 - *(Linux / WSL2)* Bibliotecas gráficas básicas para a GUI:
   ```bash
   sudo apt install -y libice6 libsm6 libfontconfig1 libx11-6
+
+## Licença
+
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+
+Distribuído sob a licença **GNU General Public License v3.0 (GPLv3)**. Veja o arquivo [LICENSE](./LICENSE) para mais detalhes.
