@@ -1,12 +1,16 @@
 <p align="center">
-  <img src="./assets/uems-cc.png" alt="Ciência da Computação - UEMS Dourados" width="260" align="middle" />
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
   <a href="./LICENSE">
-    <img src="./assets/License-GPLv3-blue.png" alt="GNU GPLv3 License" width="200" align="middle" />
+    <img src="./assets/gplv3-logo.png" alt="GNU GPLv3 License" width="220" />
   </a>
 </p>
 
 <h1 align="center">MipsConverter</h1>
+
+<p align="center">
+  <a href="./LICENSE">
+    <img src="https://img.shields.io/badge/License-GPLv3-blue.svg" alt="License: GPL v3" />
+  </a>
+</p>
 
 Conversor em tempo real de código **C puro** para **MIPS Assembly** (compatível com o simulador **MARS**), desenvolvido em **C# (.NET 10)** com suporte multiplataforma (Windows e Linux) via linha de comando (CLI) e interface gráfica (GUI).
 
