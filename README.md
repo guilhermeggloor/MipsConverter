@@ -1,6 +1,6 @@
 <p align="center">
   <a href="./LICENSE">
-    <img src="./assets/gplv3-logo.png" alt="GNU GPLv3 License" width="220" />
+    <img src="./assets/License-GPLv3-blue.png" alt="GNU GPLv3 License" width="220" />
   </a>
 </p>
 
