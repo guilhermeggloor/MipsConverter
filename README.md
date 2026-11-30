@@ -41,7 +41,7 @@ A solução é desacoplada em três projetos independentes para permitir o reuso
 - [x] Estruturas de repetição (`while`)
 - [x] Alternância entre **Com Pseudoinstruções** e **MIPS Puro**
 - [x] Estrutura de repetição `for` *(em planejamento)*
-- [ ] Vetores/Arrays e acesso à memória (`lw` / `sw`) *(em planejamento)*
+- [x] Vetores/Arrays e acesso à memória (`lw` / `sw`) *(em planejamento)*
 - [ ] Entrada e saída via `syscall` (`printf` / `scanf`) *(em planejamento)*
 
 ---
