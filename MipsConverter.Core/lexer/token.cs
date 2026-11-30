@@ -6,7 +6,7 @@ public enum TokenType
     Identifier, Number,
     Assign, Plus, Minus, Star, Slash,
     EqualEqual, NotEqual, Less, LessEqual, Greater, GreaterEqual,
-    LParen, RParen, LBrace, RBrace, Semicolon, Eof
+    LParen, RParen, LBrace, RBrace, LBracket, RBracket, Comma, Semicolon, Eof
 }
 
 public record Token(TokenType Type, string Value);

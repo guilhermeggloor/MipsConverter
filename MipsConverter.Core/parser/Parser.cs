@@ -46,19 +46,64 @@ public class Parser
         return ParseAssignment(expectSemicolon: true);
     }
 
-    private VarDecl ParseVarDecl(bool expectSemicolon)
+    private Statement ParseVarDecl(bool expectSemicolon)
     {
         Eat(TokenType.IntKeyword);
         string name = Eat(TokenType.Identifier).Value;
+
+        // Declaração de array: int v[5]; ou int v[3] = {10, 20, 30};
+        if (Current.Type == TokenType.LBracket)
+        {
+            Eat(TokenType.LBracket);
+            int size = int.Parse(Eat(TokenType.Number).Value);
+            Eat(TokenType.RBracket);
+
+            List<int>? initialValues = null;
+            if (Current.Type == TokenType.Assign)
+            {
+                Eat(TokenType.Assign);
+                Eat(TokenType.LBrace);
+                initialValues = new List<int>();
+                if (Current.Type != TokenType.RBrace)
+                {
+                    initialValues.Add(int.Parse(Eat(TokenType.Number).Value));
+                    while (Current.Type == TokenType.Comma)
+                    {
+                        Eat(TokenType.Comma);
+                        initialValues.Add(int.Parse(Eat(TokenType.Number).Value));
+                    }
+                }
+                Eat(TokenType.RBrace);
+            }
+
+            if (expectSemicolon) Eat(TokenType.Semicolon);
+            return new ArrayDecl(name, size, initialValues);
+        }
+
+        // Declaração de variável comum: int x = 10;
         Eat(TokenType.Assign);
         var expr = ParseExpression();
         if (expectSemicolon) Eat(TokenType.Semicolon);
         return new VarDecl(name, expr);
     }
 
-    private Assignment ParseAssignment(bool expectSemicolon)
+    private Statement ParseAssignment(bool expectSemicolon)
     {
         string varName = Eat(TokenType.Identifier).Value;
+
+        // Escrita em array: v[i] = expr;
+        if (Current.Type == TokenType.LBracket)
+        {
+            Eat(TokenType.LBracket);
+            var index = ParseExpression();
+            Eat(TokenType.RBracket);
+            Eat(TokenType.Assign);
+            var arrValue = ParseExpression();
+            if (expectSemicolon) Eat(TokenType.Semicolon);
+            return new ArrayAssignment(varName, index, arrValue);
+        }
+
+        // Atribuição comum: x = expr;
         Eat(TokenType.Assign);
         var value = ParseExpression();
         if (expectSemicolon) Eat(TokenType.Semicolon);
@@ -170,7 +215,20 @@ public class Parser
             return new NumberExpr(int.Parse(Eat(TokenType.Number).Value));
 
         if (Current.Type == TokenType.Identifier)
-            return new VarExpr(Eat(TokenType.Identifier).Value);
+        {
+            string name = Eat(TokenType.Identifier).Value;
+
+            // Leitura de array: v[i]
+            if (Current.Type == TokenType.LBracket)
+            {
+                Eat(TokenType.LBracket);
+                var index = ParseExpression();
+                Eat(TokenType.RBracket);
+                return new ArrayAccessExpr(name, index);
+            }
+
+            return new VarExpr(name);
+        }
 
         if (Current.Type == TokenType.LParen)
         {
