@@ -69,6 +69,9 @@ public class Lexer
                 ')' => new Token(TokenType.RParen, ")"),
                 '{' => new Token(TokenType.LBrace, "{"),
                 '}' => new Token(TokenType.RBrace, "}"),
+                '[' => new Token(TokenType.LBracket, "["),
+                ']' => new Token(TokenType.RBracket, "]"),
+                ',' => new Token(TokenType.Comma, ","),
                 ';' => new Token(TokenType.Semicolon, ";"),
                 _ => null
             };
