@@ -5,6 +5,8 @@ namespace MipsConverter.Core.Generator;
 public class MipsGenerator
 {
     private readonly Dictionary<string, string> _varRegisters = new();
+    private readonly HashSet<string> _arrays = new();
+    private readonly List<string> _dataLines = new();
     private readonly List<string> _lines = new();
     private int _nextSavedReg = 0;
     private int _tempReg = 0;
@@ -12,16 +14,25 @@ public class MipsGenerator
 
     public List<string> Generate(List<Statement> statements)
     {
-        _lines.Add(".text");
-        _lines.Add(".globl main");
-        _lines.Add("main:");
-
         GenerateBlock(statements);
 
-        _lines.Add("    # Encerra o programa no MARS");
-        _lines.Add("    li $v0, 10");
-        _lines.Add("    syscall");
-        return _lines;
+        var output = new List<string>();
+        if (_dataLines.Count > 0)
+        {
+            output.Add(".data");
+            output.AddRange(_dataLines);
+            output.Add("");
+        }
+
+        output.Add(".text");
+        output.Add(".globl main");
+        output.Add("main:");
+        output.AddRange(_lines);
+        output.Add("    # Encerra o programa no MARS");
+        output.Add("    li $v0, 10");
+        output.Add("    syscall");
+
+        return output;
     }
 
     private void GenerateBlock(List<Statement> statements)
@@ -61,6 +72,37 @@ public class MipsGenerator
 
             case ForStmt forStmt:
                 GenerateFor(forStmt);
+                break;
+
+            case ArrayDecl arrDecl:
+                if (_arrays.Contains(arrDecl.Name))
+                    throw new Exception($"Vetor já declarado: '{arrDecl.Name}'");
+                _arrays.Add(arrDecl.Name);
+
+                if (arrDecl.InitialValues is not null && arrDecl.InitialValues.Count > 0)
+                {
+                    string values = string.Join(", ", arrDecl.InitialValues);
+                    _dataLines.Add($"    {arrDecl.Name}: .word {values}");
+                }
+                else
+                {
+                    _dataLines.Add($"    {arrDecl.Name}: .space {arrDecl.Size * 4}");
+                }
+                break;
+
+            case ArrayAssignment arrAssign:
+                if (!_arrays.Contains(arrAssign.Name))
+                    throw new Exception($"Vetor não declarado: '{arrAssign.Name}'");
+
+                _lines.Add($"    # {arrAssign.Name}[...] = ...");
+                string arrValReg = EvalExpr(arrAssign.Value);
+                string idxReg = EvalExpr(arrAssign.Index);
+                _lines.Add($"    sll {idxReg}, {idxReg}, 2");       // índice * 4 bytes
+                string addrReg = $"$t{_tempReg++}";
+                _lines.Add($"    la {addrReg}, {arrAssign.Name}");    // endereço base do vetor
+                _lines.Add($"    add {addrReg}, {addrReg}, {idxReg}");
+                _lines.Add($"    sw {arrValReg}, 0({addrReg})");      // grava na memória
+                _tempReg = 0;
                 break;
         }
     }
@@ -197,6 +239,19 @@ public class MipsGenerator
                 _lines.Add($"    {op} {leftReg}, {leftReg}, {rightReg}");
                 _tempReg--;
                 return leftReg;
+
+            case ArrayAccessExpr arrAccess:
+                if (!_arrays.Contains(arrAccess.Name))
+                    throw new Exception($"Vetor não declarado: '{arrAccess.Name}'");
+
+                string idxReg = EvalExpr(arrAccess.Index);
+                _lines.Add($"    sll {idxReg}, {idxReg}, 2");         // índice * 4 bytes
+                string addrReg = $"$t{_tempReg++}";
+                _lines.Add($"    la {addrReg}, {arrAccess.Name}");    // endereço base do vetor
+                _lines.Add($"    add {idxReg}, {addrReg}, {idxReg}");
+                _tempReg--;
+                _lines.Add($"    lw {idxReg}, 0({idxReg})");          // lê da memória
+                return idxReg;
 
             default:
                 throw new Exception("Expressão não suportada.");
